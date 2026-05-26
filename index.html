@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>남북국 문화 큐레이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3e9d2;
+    --paper-deep: #ead9b3;
+    --ink: #2b1d12;
+    --ink-soft: #5a4a37;
+    --silla: #3a6b6e;
+    --silla-deep: #284c4e;
+    --silla-light: #c8dcdb;
+    --balhae: #9c3a2e;
+    --balhae-deep: #6f2820;
+    --balhae-light: #e8c9c3;
+    --gold: #b8893a;
+    --gold-bright: #d4a04c;
+    --line: #3a2a1b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(184, 137, 58, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(58, 107, 110, 0.06) 0%, transparent 40%),
+      repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(43, 29, 18, 0.015) 3px, rgba(43, 29, 18, 0.015) 4px);
+    color: var(--ink);
+    font-family: 'Gowun Batang', serif;
+    min-height: 100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 28px 20px 60px;
+  }
+
+  /* ===== Header ===== */
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding: 24px 16px 20px;
+    border-top: 3px double var(--ink);
+    border-bottom: 3px double var(--ink);
+    position: relative;
+  }
+  header::before, header::after {
+    content: "❖";
+    position: absolute;
+    color: var(--gold);
+    font-size: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  header::before { left: 12px; }
+  header::after { right: 12px; }
+
+  h1 {
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  h1 .accent { color: var(--balhae); }
+  .subtitle {
+    margin-top: 8px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+
+  /* ===== Progress ===== */
+  .progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+  }
+  .progress .step {
+    padding: 6px 14px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink-soft);
+    border-radius: 20px;
+  }
+  .progress .step.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .progress .step.done {
+    background: var(--gold);
+    color: var(--paper);
+    border-color: var(--gold);
+  }
+
+  /* ===== Screens ===== */
+  .screen { display: none; animation: fadeIn 0.5s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Intro Screen ===== */
+  .intro {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .intro-card {
+    background: var(--paper-deep);
+    border: 2px solid var(--ink);
+    padding: 32px 24px;
+    margin: 0 auto;
+    max-width: 600px;
+    position: relative;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .intro-card h2 {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1.4rem;
+    margin-bottom: 14px;
+    color: var(--silla-deep);
+  }
+  .intro-card p {
+    font-size: 0.98rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .rounds-preview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .round-pill {
+    border: 1.5px solid var(--ink);
+    padding: 14px 8px;
+    background: var(--paper);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.82rem;
+  }
+  .round-pill strong {
+    display: block;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1.05rem;
+    color: var(--balhae);
+    margin-bottom: 4px;
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-block;
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 14px 32px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    box-shadow: 4px 4px 0 var(--gold);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--gold);
+  }
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--gold);
+  }
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink-soft);
+  }
+
+  /* ===== Round Header ===== */
+  .round-header {
+    margin-bottom: 20px;
+  }
+  .round-label {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 14px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+  .round-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .round-desc {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .score-display {
+    float: right;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    background: var(--ink);
+    padding: 6px 14px;
+    border: 1px solid var(--gold);
+  }
+
+  /* ===== ROUND 1: 유물 분류 ===== */
+  .museum {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .hall {
+    border: 2px solid var(--ink);
+    padding: 14px 12px;
+    min-height: 240px;
+    background: var(--paper-deep);
+    position: relative;
+  }
+  .hall.silla {
+    border-color: var(--silla-deep);
+    background: linear-gradient(135deg, var(--silla-light), var(--paper-deep));
+  }
+  .hall.balhae {
+    border-color: var(--balhae-deep);
+    background: linear-gradient(135deg, var(--balhae-light), var(--paper-deep));
+  }
+  .hall-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 800;
+    font-size: 1.05rem;
+    text-align: center;
+    padding: 6px 0 10px;
+    border-bottom: 1.5px dashed var(--ink);
+    margin-bottom: 10px;
+  }
+  .hall.silla .hall-title { color: var(--silla-deep); }
+  .hall.balhae .hall-title { color: var(--balhae-deep); }
+  .hall-drops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 160px;
+    align-content: flex-start;
+  }
+  .hall.drag-over {
+    box-shadow: inset 0 0 0 3px var(--gold);
+  }
+
+  .artifact-pool {
+    background: var(--paper-deep);
+    border: 2px dashed var(--ink-soft);
+    padding: 14px;
+    min-height: 100px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .pool-label {
+    width: 100%;
+    text-align: center;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+
+  .artifact {
+    background: var(--paper);
+    border: 1.5px solid var(--ink);
+    padding: 10px 12px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 2px 2px 0 var(--ink-soft);
+    min-width: 110px;
+    text-align: center;
+    position: relative;
+  }
+  .artifact:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink-soft);
+  }
+  .artifact.dragging {
+    opacity: 0.4;
+    cursor: grabbing;
+  }
+  .artifact.placed.correct {
+    background: #d8e8d0;
+    border-color: #5a7a4a;
+  }
+  .artifact.placed.wrong {
+    background: #f0d4d0;
+    border-color: var(--balhae);
+    animation: shake 0.4s;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .artifact .icon {
+    display: block;
+    font-size: 1.4rem;
+    margin-bottom: 2px;
+  }
+
+  /* ===== ROUND 2: 인물 매칭 ===== */
+  .match-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .match-col h3 {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1rem;
+    text-align: center;
+    padding: 8px;
+    background: var(--ink);
+    color: var(--paper);
+    margin-bottom: 10px;
+  }
+  .match-col.left h3 { background: var(--silla-deep); }
+  .match-col.right h3 { background: var(--balhae-deep); }
+  .match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .match-card {
+    background: var(--paper-deep);
+    border: 1.5px solid var(--ink);
+    padding: 12px 14px;
+    cursor: pointer;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.88rem;
+    transition: all 0.2s;
+    box-shadow: 2px 2px 0 var(--ink-soft);
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
+  }
+  .match-card:hover { transform: translate(-1px, -1px); }
+  .match-card.selected {
+    background: var(--gold-bright);
+    border-color: var(--gold);
+    color: var(--ink);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .match-card.matched {
+    background: #d8e8d0;
+    border-color: #5a7a4a;
+    cursor: default;
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .match-card.wrong {
+    background: #f0d4d0;
+    border-color: var(--balhae);
+    animation: shake 0.4s;
+  }
+  .match-card .role {
+    display: block;
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--balhae-deep);
+    margin-bottom: 2px;
+  }
+
+  /* ===== ROUND 3: 빈칸 채우기 ===== */
+  .map-context {
+    background: var(--paper-deep);
+    border: 2px solid var(--ink);
+    padding: 18px;
+    margin-bottom: 18px;
+    position: relative;
+  }
+  .map-context::before {
+    content: "교류망";
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--paper);
+    padding: 0 8px;
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 0.85rem;
+  }
+  .map-visual {
+    text-align: center;
+    margin: 10px 0 14px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    line-height: 2.2;
+  }
+  .map-visual .node {
+    display: inline-block;
+    border: 1.5px solid var(--ink);
+    padding: 4px 12px;
+    margin: 2px;
+    background: var(--paper);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .map-visual .arrow { color: var(--gold); font-weight: 700; }
+
+  .blank-question {
+    background: var(--paper-deep);
+    border-left: 4px solid var(--gold);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+  .blank-question .q-num {
+    font-family: 'Nanum Myeongjo', serif;
+    font-weight: 800;
+    color: var(--balhae);
+    margin-right: 6px;
+  }
+  .blank {
+    display: inline-block;
+    min-width: 90px;
+    border: none;
+    border-bottom: 2px solid var(--ink);
+    background: transparent;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 2px 6px;
+    color: var(--balhae-deep);
+    font-weight: 700;
+  }
+  .blank:focus {
+    outline: none;
+    border-bottom-color: var(--gold);
+    background: rgba(212, 160, 76, 0.1);
+  }
+  .blank.correct {
+    background: #d8e8d0;
+    border-bottom-color: #5a7a4a;
+    color: #2d4a20;
+  }
+  .blank.wrong {
+    background: #f0d4d0;
+    border-bottom-color: var(--balhae);
+  }
+
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 14px;
+    background: var(--paper);
+    border: 1.5px dashed var(--ink-soft);
+    margin-bottom: 16px;
+  }
+  .word-bank-label {
+    width: 100%;
+    text-align: center;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .word-chip {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 12px;
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    border: 1px solid var(--ink);
+    cursor: pointer;
+    user-select: none;
+  }
+  .word-chip:hover { background: var(--balhae-deep); }
+  .word-chip.used { opacity: 0.3; text-decoration: line-through; }
+
+  /* ===== Feedback Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 24px;
+    border: 2px solid var(--gold);
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.9rem;
+    z-index: 100;
+    transition: transform 0.3s;
+    max-width: 90%;
+    box-shadow: 4px 4px 0 var(--balhae);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.correct { background: var(--silla-deep); }
+  .toast.wrong { background: var(--balhae-deep); }
+
+  /* ===== Action Bar ===== */
+  .action-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hint {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* ===== Student Form ===== */
+  .student-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 18px auto 8px;
+    max-width: 320px;
+    text-align: left;
+  }
+  .student-form label {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    margin-bottom: -6px;
+  }
+  .student-form input {
+    font-family: 'Gowun Batang', serif;
+    font-size: 1rem;
+    padding: 10px 14px;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+    text-align: center;
+    width: 100%;
+  }
+  .student-form input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 2px 2px 0 var(--gold);
+  }
+  .form-error {
+    color: var(--balhae);
+    font-size: 0.82rem;
+    font-family: 'Gowun Dodum', sans-serif;
+    min-height: 1.2em;
+    text-align: center;
+    margin-top: 4px;
+  }
+  .student-info-end {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    margin-bottom: 14px;
+    padding: 8px 18px;
+    display: inline-block;
+    border: 1.5px solid var(--ink);
+    background: var(--paper);
+  }
+  .submit-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .config-banner {
+    background: #f8e6c8;
+    border: 1.5px solid #c08828;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    font-family: 'Gowun Dodum', sans-serif;
+    color: #6b4a18;
+    margin: 14px auto;
+    max-width: 600px;
+    text-align: center;
+    line-height: 1.6;
+  }
+  .submit-status {
+    font-family: 'Gowun Dodum', sans-serif;
+    font-size: 0.85rem;
+    color: var(--silla-deep);
+    margin-top: 12px;
+    min-height: 1.4em;
+  }
+
+  /* ===== End Screen ===== */
+  .ending {
+    text-align: center;
+    padding: 30px 20px;
+  }
+  .seal {
+    display: inline-block;
+    width: 120px;
+    height: 120px;
+    background: var(--balhae);
+    color: var(--paper);
+    border-radius: 50%;
+    line-height: 120px;
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 20px;
+    transform: rotate(-8deg);
+    box-shadow: 4px 4px 0 var(--ink);
+    border: 3px double var(--paper);
+  }
+  .final-score {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin: 10px 0;
+  }
+  .final-title {
+    font-family: 'Nanum Myeongjo', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .final-comment {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    line-height: 1.8;
+    max-width: 500px;
+    margin: 0 auto 22px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .museum { grid-template-columns: 1fr; }
+    .match-board { grid-template-columns: 1fr; }
+    .rounds-preview { grid-template-columns: 1fr; }
+    .score-display { float: none; display: inline-block; margin-bottom: 8px; }
+    h1 { font-size: 1.4rem; }
+    .artifact { font-size: 0.78rem; padding: 8px 10px; min-width: 95px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>남북국 문화 <span class="accent">큐레이터</span></h1>
+    <div class="subtitle">— 통일 신라와 발해의 문화·인물·교류 익히기 —</div>
+  </header>
+
+  <div class="progress">
+    <div class="step" data-step="1">1 유물 분류</div>
+    <div class="step" data-step="2">2 인물 매칭</div>
+    <div class="step" data-step="3">3 교류망</div>
+  </div>
+
+  <!-- ================= INTRO ================= -->
+  <section class="screen active" id="intro">
+    <div class="intro">
+      <div class="intro-card">
+        <h2>박물관 큐레이터가 되어 봅시다</h2>
+        <p>
+          여러분은 남북국 시대 특별전시를 맡은 큐레이터입니다.<br>
+          유물을 올바른 전시관에 배치하고, 역사 속 인물의 업적을 정리하고,<br>
+          교류망 안내판의 빈칸을 채워 전시를 완성해 봅시다.
+        </p>
+
+        <div class="student-form">
+          <label for="student-id">학번 (예: 10215)</label>
+          <input type="text" id="student-id" maxlength="10" inputmode="numeric" placeholder="학번을 입력하세요">
+          <label for="student-name">이름</label>
+          <input type="text" id="student-name" maxlength="20" placeholder="이름을 입력하세요">
+        </div>
+        <div class="form-error" id="form-error"></div>
+
+        <div class="rounds-preview">
+          <div class="round-pill"><strong>1라운드</strong>유물 10점을<br>두 전시관에 분류</div>
+          <div class="round-pill"><strong>2라운드</strong>인물 8명과<br>업적을 매칭</div>
+          <div class="round-pill"><strong>3라운드</strong>교류망 안내판<br>빈칸 채우기</div>
+        </div>
+        <button class="btn" onclick="startGame()">전시 시작하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROUND 1 ================= -->
+  <section class="screen" id="round1">
+    <div class="round-header">
+      <div class="score-display" id="score1">0 / 10</div>
+      <div class="round-label">제 1 관</div>
+      <h2 class="round-title">유물을 분류하라</h2>
+      <p class="round-desc">아래 유물 카드를 끌어다 알맞은 전시관에 놓으세요. (모바일은 카드를 탭한 뒤 전시관을 탭)</p>
+    </div>
+
+    <div class="museum">
+      <div class="hall silla" data-nation="silla" id="hall-silla">
+        <div class="hall-title">통일 신라관</div>
+        <div class="hall-drops" id="drops-silla"></div>
+      </div>
+      <div class="hall balhae" data-nation="balhae" id="hall-balhae">
+        <div class="hall-title">발해관</div>
+        <div class="hall-drops" id="drops-balhae"></div>
+      </div>
+    </div>
+
+    <div class="artifact-pool" id="artifact-pool">
+      <div class="pool-label">▼ 분류 대기 중인 유물 ▼</div>
+    </div>
+
+    <div class="action-bar">
+      <div class="hint" id="hint1">유물의 출토지·재료·양식을 떠올려 보세요</div>
+      <button class="btn" id="next1" onclick="goRound(2)" disabled style="opacity:0.4">다음 단계 →</button>
+    </div>
+  </section>
+
+  <!-- ================= ROUND 2 ================= -->
+  <section class="screen" id="round2">
+    <div class="round-header">
+      <div class="score-display" id="score2">0 / 8</div>
+      <div class="round-label">제 2 관</div>
+      <h2 class="round-title">인물과 업적을 잇다</h2>
+      <p class="round-desc">왼쪽의 인물을 누르고, 오른쪽에서 그 인물의 업적을 찾아 누르세요.</p>
+    </div>
+
+    <div class="match-board">
+      <div class="match-col left">
+        <h3>인물</h3>
+        <div class="match-list" id="people-list"></div>
+      </div>
+      <div class="match-col right">
+        <h3>업적</h3>
+        <div class="match-list" id="deeds-list"></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="hint">매칭에 성공하면 카드가 닫힙니다</div>
+      <button class="btn" id="next2" onclick="goRound(3)" disabled style="opacity:0.4">다음 단계 →</button>
+    </div>
+  </section>
+
+  <!-- ================= ROUND 3 ================= -->
+  <section class="screen" id="round3">
+    <div class="round-header">
+      <div class="score-display" id="score3">0 / 6</div>
+      <div class="round-label">제 3 관</div>
+      <h2 class="round-title">교류망 안내판을 완성하라</h2>
+      <p class="round-desc">아래 단어 보관함에서 알맞은 단어를 골라 빈칸을 채우세요. 빈칸을 누른 뒤 단어를 누르면 입력됩니다.</p>
+    </div>
+
+    <div class="map-context">
+      <div class="map-visual">
+        <span class="node">발해</span>
+        <span class="arrow">— 신라도 —</span>
+        <span class="node">신라</span>
+        <span class="arrow">— 청해진 —</span>
+        <span class="node">일본</span><br>
+        <span class="node">당</span>
+        <span class="arrow">↔ 발해관 · 신라방 ↔</span>
+        <span class="node">남북국</span>
+      </div>
+    </div>
+
+    <div class="word-bank" id="word-bank">
+      <div class="word-bank-label">▼ 단어 보관함 (누르면 빈칸에 입력) ▼</div>
+    </div>
+
+    <div id="questions-list"></div>
+
+    <div class="action-bar">
+      <div class="hint">빈칸을 먼저 클릭한 뒤 단어를 선택하세요</div>
+      <button class="btn" id="next3" onclick="finishGame()" disabled style="opacity:0.4">전시 마치기 →</button>
+    </div>
+  </section>
+
+  <!-- ================= END ================= -->
+  <section class="screen" id="ending">
+    <div class="ending">
+      <div class="seal" id="seal">완성</div>
+      <div class="student-info-end" id="student-info-end">— —</div>
+      <div class="final-title">특별전시가 완성되었습니다</div>
+      <div class="final-score" id="final-score">0 / 24</div>
+      <div class="final-title" id="final-rank">큐레이터 등급: —</div>
+      <div class="final-comment" id="final-comment"></div>
+
+      <div class="config-banner" id="config-banner" style="display:none;">
+        ⚠️ 선생님께: 구글폼이 아직 연결되지 않았습니다. HTML 파일 상단의 <strong>CONFIG</strong> 영역을 설정해 주세요.
+      </div>
+
+      <div class="submit-row">
+        <button class="btn" id="submit-btn" onclick="submitToForm()">결과 제출하기</button>
+        <button class="btn secondary" onclick="resetGame()">처음부터 다시</button>
+      </div>
+      <div class="submit-status" id="submit-status"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============================================================
+  // 🔧 선생님 설정 영역 (CONFIG)
+  // ------------------------------------------------------------
+  // 아래 두 영역만 수정하시면 됩니다.
+  //
+  // 1) FORM_URL: 구글폼의 "보내기 → 링크" URL을 그대로 붙여넣기
+  //    예: https://docs.google.com/forms/d/e/1FAIpQLSf.../viewform
+  //
+  // 2) ENTRY_IDS: 구글폼에서 "미리 채워진 링크 가져오기"로 얻은
+  //    URL 안의 entry.숫자 부분을 그대로 붙여넣기
+  //    (자세한 방법은 함께 드린 가이드 문서를 참고하세요)
+  // ============================================================
+  const CONFIG = {
+    FORM_URL: 'YOUR_FORM_URL_HERE',
+    ENTRY_IDS: {
+      studentId:   'entry.0000000001',  // 학번 입력 칸
+      studentName: 'entry.0000000002',  // 이름 입력 칸
+      round1:      'entry.0000000003',  // 1라운드 점수
+      round2:      'entry.0000000004',  // 2라운드 점수
+      round3:      'entry.0000000005',  // 3라운드 점수
+      total:       'entry.0000000006',  // 총점
+      rank:        'entry.0000000007'   // 등급
+    }
+  };
+  // ============================================================
+
+  // ===== Data =====
+  const artifacts = [
+    { id: 'a1', name: '석굴암 본존불', icon: '🧘', nation: 'silla', tip: '경주의 인공 석굴 사원에 모셔진 석불' },
+    { id: 'a2', name: '불국사 삼층석탑', icon: '🗼', nation: 'silla', tip: '석가탑이라고도 불리는 전형적 신라 석탑' },
+    { id: 'a3', name: '다보탑', icon: '🏯', nation: 'silla', tip: '목조 건축처럼 화려한 장식의 석탑' },
+    { id: 'a4', name: '무구정광대다라니경', icon: '📜', nation: 'silla', tip: '현존 최고(最古)의 목판 인쇄물' },
+    { id: 'a5', name: '나무 주사위', icon: '🎲', nation: 'silla', tip: '동궁과 월지에서 출토, 귀족 놀이문화' },
+    { id: 'a6', name: '이불병좌상', icon: '👥', nation: 'balhae', tip: '두 부처가 나란히 앉은 불상, 고구려 영향' },
+    { id: 'a7', name: '상경성 석등', icon: '🏮', nation: 'balhae', tip: '높이 6m가 넘는 웅장한 석등' },
+    { id: 'a8', name: '정효 공주 묘비', icon: '🪦', nation: 'balhae', tip: '시경·논어를 인용한 묘비' },
+    { id: 'a9', name: '영광탑', icon: '🗿', nation: 'balhae', tip: '현존하는 유일한 발해의 탑, 벽돌탑' },
+    { id: 'a10', name: '연꽃무늬 기와', icon: '🌸', nation: 'balhae', tip: '고구려 기와 양식을 계승한 발해 기와' }
+  ];
+
+  const matches = [
+    { person: '원효', role: '신라 승려', deed: '일심 사상을 주장하고, 백성에게 "나무아미타불"로 불교를 전파' },
+    { person: '의상', role: '신라 승려', deed: '화엄 사상을 통해 신라인을 정신적으로 통합' },
+    { person: '혜초', role: '신라 승려', deed: '인도 여행기 『왕오천축국전』 저술' },
+    { person: '강수', role: '신라 학자', deed: '통일 전쟁기에 외교 문서 작성을 도맡음' },
+    { person: '김대문', role: '신라 학자', deed: '『화랑세기』 등 역사 관련 저술을 다수 남김' },
+    { person: '최치원', role: '신라 학자', deed: '당의 빈공과에 합격, 뛰어난 문장으로 이름을 떨침' },
+    { person: '설총', role: '신라 학자', deed: '한자의 음과 뜻을 빌려 향찰·이두의 용법을 정리' },
+    { person: '장보고', role: '신라 인물', deed: '완도에 청해진을 두고 당·신라·일본 해상 무역을 장악' }
+  ];
+
+  const blanks = [
+    { q: '신라 통일 후 산둥반도 등 당의 해안 지역에 세워진 신라인 집단 거주지를 ____(이)라 한다.', answer: '신라방' },
+    { q: '9세기 전반 장보고가 완도에 설치한 해상 무역의 거점은 ____이다.', answer: '청해진' },
+    { q: '당이 산둥반도에 두어 발해 사신이 머물게 한 시설은 ____이다.', answer: '발해관' },
+    { q: '발해와 신라 사이에 교류가 이루어졌음을 보여 주는 교통로는 ____이다.', answer: '신라도' },
+    { q: '신라가 신문왕 대에 두어 지배층 자제에게 유교 경전을 가르친 교육 기관은 ____이다.', answer: '국학' },
+    { q: '발해가 귀족 자제에게 유교 경전을 가르치기 위해 세운 국립 교육 기관은 ____이다.', answer: '주자감' }
+  ];
+
+  // ===== State =====
+  let state = {
+    studentId: '', studentName: '',
+    round1Score: 0, round1Total: 10, round1Placed: 0,
+    round2Score: 0, round2Total: 8,
+    round3Score: 0, round3Total: 6,
+    selectedPerson: null, selectedDeed: null,
+    selectedBlank: null,
+    draggedArtifact: null,
+    selectedArtifact: null,
+    finalRank: ''
+  };
+
+  // ===== Helpers =====
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + (type || '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function setProgress(active, done) {
+    document.querySelectorAll('.progress .step').forEach(el => {
+      const n = parseInt(el.dataset.step);
+      el.classList.remove('active', 'done');
+      if (done.includes(n)) el.classList.add('done');
+      else if (n === active) el.classList.add('active');
+    });
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ===== Start =====
+  function startGame() {
+    const idInput = document.getElementById('student-id');
+    const nameInput = document.getElementById('student-name');
+    const errorEl = document.getElementById('form-error');
+    const studentId = idInput.value.trim();
+    const studentName = nameInput.value.trim();
+
+    if (!studentId) {
+      errorEl.textContent = '학번을 입력해 주세요';
+      idInput.focus();
+      return;
+    }
+    if (!studentName) {
+      errorEl.textContent = '이름을 입력해 주세요';
+      nameInput.focus();
+      return;
+    }
+    if (studentName.length < 2) {
+      errorEl.textContent = '이름을 정확히 입력해 주세요';
+      nameInput.focus();
+      return;
+    }
+
+    state.studentId = studentId;
+    state.studentName = studentName;
+    errorEl.textContent = '';
+
+    document.getElementById('intro').classList.remove('active');
+    document.getElementById('round1').classList.add('active');
+    setProgress(1, []);
+    initRound1();
+    window.scrollTo(0, 0);
+  }
+
+  // ===== Round 1: Drag and Drop =====
+  function initRound1() {
+    const pool = document.getElementById('artifact-pool');
+    pool.querySelectorAll('.artifact').forEach(el => el.remove());
+
+    shuffle(artifacts).forEach(a => {
+      const el = document.createElement('div');
+      el.className = 'artifact';
+      el.draggable = true;
+      el.dataset.id = a.id;
+      el.dataset.nation = a.nation;
+      el.innerHTML = `<span class="icon">${a.icon}</span>${a.name}`;
+
+      // Desktop: drag events
+      el.addEventListener('dragstart', e => {
+        state.draggedArtifact = el;
+        el.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        state.draggedArtifact = null;
+      });
+
+      // Mobile: tap to select
+      el.addEventListener('click', () => {
+        if (el.classList.contains('placed')) return;
+        document.querySelectorAll('.artifact').forEach(a => a.style.outline = '');
+        if (state.selectedArtifact === el) {
+          state.selectedArtifact = null;
+        } else {
+          state.selectedArtifact = el;
+          el.style.outline = '3px dashed var(--gold)';
+        }
+      });
+
+      pool.appendChild(el);
+    });
+
+    ['silla', 'balhae'].forEach(nation => {
+      const hall = document.getElementById('hall-' + nation);
+      hall.addEventListener('dragover', e => {
+        e.preventDefault();
+        hall.classList.add('drag-over');
+      });
+      hall.addEventListener('dragleave', () => hall.classList.remove('drag-over'));
+      hall.addEventListener('drop', e => {
+        e.preventDefault();
+        hall.classList.remove('drag-over');
+        if (state.draggedArtifact) placeArtifact(state.draggedArtifact, nation);
+      });
+      hall.addEventListener('click', () => {
+        if (state.selectedArtifact) {
+          placeArtifact(state.selectedArtifact, nation);
+          state.selectedArtifact.style.outline = '';
+          state.selectedArtifact = null;
+        }
+      });
+    });
+  }
+
+  function placeArtifact(el, targetNation) {
+    if (el.classList.contains('placed')) return;
+    const correctNation = el.dataset.nation;
+    const drop = document.getElementById('drops-' + targetNation);
+    drop.appendChild(el);
+    el.classList.add('placed');
+    el.draggable = false;
+
+    if (correctNation === targetNation) {
+      el.classList.add('correct');
+      state.round1Score++;
+      showToast('✓ 정확합니다', 'correct');
+    } else {
+      el.classList.add('wrong');
+      const data = artifacts.find(a => a.id === el.dataset.id);
+      showToast('✗ ' + data.tip, 'wrong');
+    }
+
+    state.round1Placed++;
+    document.getElementById('score1').textContent = `${state.round1Score} / ${state.round1Total}`;
+
+    if (state.round1Placed === state.round1Total) {
+      const btn = document.getElementById('next1');
+      btn.disabled = false;
+      btn.style.opacity = 1;
+      document.getElementById('hint1').textContent = `1라운드 완료! ${state.round1Score}점 획득`;
+    }
+  }
+
+  // ===== Round 2: Matching =====
+  function goRound(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('round' + n).classList.add('active');
+    setProgress(n, [1, 2, 3].filter(i => i < n));
+    window.scrollTo(0, 0);
+    if (n === 2) initRound2();
+    if (n === 3) initRound3();
+  }
+
+  function initRound2() {
+    const peopleList = document.getElementById('people-list');
+    const deedsList = document.getElementById('deeds-list');
+    peopleList.innerHTML = '';
+    deedsList.innerHTML = '';
+
+    matches.forEach(m => {
+      const p = document.createElement('div');
+      p.className = 'match-card person';
+      p.dataset.id = m.person;
+      p.innerHTML = `<div><span class="role">${m.person}</span><span style="font-size:0.78rem;color:var(--ink-soft);">${m.role}</span></div>`;
+      p.addEventListener('click', () => selectPerson(p));
+      peopleList.appendChild(p);
+    });
+
+    shuffle(matches).forEach(m => {
+      const d = document.createElement('div');
+      d.className = 'match-card deed';
+      d.dataset.id = m.person;
+      d.textContent = m.deed;
+      d.addEventListener('click', () => selectDeed(d));
+      deedsList.appendChild(d);
+    });
+  }
+
+  function selectPerson(el) {
+    if (el.classList.contains('matched')) return;
+    document.querySelectorAll('.match-card.person').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.selectedPerson = el;
+    checkMatch();
+  }
+
+  function selectDeed(el) {
+    if (el.classList.contains('matched')) return;
+    document.querySelectorAll('.match-card.deed').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.selectedDeed = el;
+    checkMatch();
+  }
+
+  function checkMatch() {
+    if (!state.selectedPerson || !state.selectedDeed) return;
+    const p = state.selectedPerson;
+    const d = state.selectedDeed;
+    if (p.dataset.id === d.dataset.id) {
+      p.classList.add('matched');
+      d.classList.add('matched');
+      p.classList.remove('selected');
+      d.classList.remove('selected');
+      state.round2Score++;
+      document.getElementById('score2').textContent = `${state.round2Score} / ${state.round2Total}`;
+      showToast('✓ 매칭 성공!', 'correct');
+      if (state.round2Score === state.round2Total) {
+        const btn = document.getElementById('next2');
+        btn.disabled = false;
+        btn.style.opacity = 1;
+      }
+    } else {
+      p.classList.add('wrong');
+      d.classList.add('wrong');
+      const personData = matches.find(m => m.person === p.dataset.id);
+      showToast(`✗ ${personData.person}의 업적이 아닙니다`, 'wrong');
+      setTimeout(() => {
+        p.classList.remove('wrong', 'selected');
+        d.classList.remove('wrong', 'selected');
+      }, 800);
+    }
+    state.selectedPerson = null;
+    state.selectedDeed = null;
+  }
+
+  // ===== Round 3: Fill in Blanks =====
+  function initRound3() {
+    const qList = document.getElementById('questions-list');
+    qList.innerHTML = '';
+    blanks.forEach((b, i) => {
+      const div = document.createElement('div');
+      div.className = 'blank-question';
+      const parts = b.q.split('____');
+      const blankInput = `<input type="text" class="blank" data-idx="${i}" data-answer="${b.answer}" readonly>`;
+      div.innerHTML = `<span class="q-num">${i + 1}.</span>${parts[0]}${blankInput}${parts[1] || ''}`;
+      qList.appendChild(div);
+    });
+
+    document.querySelectorAll('.blank').forEach(b => {
+      b.addEventListener('click', () => {
+        if (b.classList.contains('correct')) return;
+        document.querySelectorAll('.blank').forEach(x => x.style.background = '');
+        b.style.background = 'rgba(212, 160, 76, 0.2)';
+        state.selectedBlank = b;
+      });
+    });
+
+    const bank = document.getElementById('word-bank');
+    bank.querySelectorAll('.word-chip').forEach(c => c.remove());
+    const words = shuffle([...blanks.map(b => b.answer), '독서삼품과', '빈공과']);
+    words.forEach(w => {
+      const chip = document.createElement('div');
+      chip.className = 'word-chip';
+      chip.textContent = w;
+      chip.addEventListener('click', () => useWord(chip, w));
+      bank.appendChild(chip);
+    });
+  }
+
+  function useWord(chip, word) {
+    if (chip.classList.contains('used')) return;
+    if (!state.selectedBlank) {
+      showToast('빈칸을 먼저 선택하세요', '');
+      return;
+    }
+    const b = state.selectedBlank;
+    const prevValue = b.value;
+
+    // restore previous chip if any
+    if (prevValue) {
+      document.querySelectorAll('.word-chip').forEach(c => {
+        if (c.textContent === prevValue && c.classList.contains('used')) {
+          c.classList.remove('used');
+        }
+      });
+    }
+
+    b.value = word;
+    chip.classList.add('used');
+
+    if (word === b.dataset.answer) {
+      b.classList.remove('wrong');
+      b.classList.add('correct');
+      state.round3Score++;
+      showToast('✓ 정답입니다', 'correct');
+    } else {
+      b.classList.remove('correct');
+      b.classList.add('wrong');
+      showToast('✗ 다시 생각해 보세요', 'wrong');
+    }
+
+    // recalculate score from scratch
+    state.round3Score = 0;
+    document.querySelectorAll('.blank').forEach(x => {
+      if (x.classList.contains('correct')) state.round3Score++;
+    });
+    document.getElementById('score3').textContent = `${state.round3Score} / ${state.round3Total}`;
+
+    b.style.background = '';
+    state.selectedBlank = null;
+
+    if (state.round3Score === state.round3Total) {
+      const btn = document.getElementById('next3');
+      btn.disabled = false;
+      btn.style.opacity = 1;
+    }
+  }
+
+  // ===== End =====
+  function finishGame() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('ending').classList.add('active');
+    setProgress(0, [1, 2, 3]);
+    const total = state.round1Score + state.round2Score + state.round3Score;
+    const max = state.round1Total + state.round2Total + state.round3Total;
+    document.getElementById('final-score').textContent = `${total} / ${max}`;
+
+    document.getElementById('student-info-end').textContent =
+      `${state.studentId}  ·  ${state.studentName}`;
+
+    let rank, comment;
+    const ratio = total / max;
+    if (ratio === 1) {
+      rank = '수석 큐레이터';
+      comment = '모든 유물·인물·교류망을 완벽히 파악했네요. 남북국 문화의 전문가가 되었습니다.';
+    } else if (ratio >= 0.85) {
+      rank = '책임 큐레이터';
+      comment = '대부분의 내용을 정확히 익혔어요. 틀린 부분만 교과서에서 다시 확인하면 충분합니다.';
+    } else if (ratio >= 0.65) {
+      rank = '보조 큐레이터';
+      comment = '기본은 잡혔지만 헷갈리는 유물·인물이 남아 있어요. 분류 라운드를 한 번 더 해보면 도움이 될 것 같습니다.';
+    } else {
+      rank = '수습 큐레이터';
+      comment = '아직 익혀야 할 내용이 많네요. 교과서를 다시 읽고 도전해 보면 점점 익숙해질 거예요.';
+    }
+    state.finalRank = rank;
+    document.getElementById('final-rank').textContent = `큐레이터 등급: ${rank}`;
+    document.getElementById('final-comment').textContent = comment;
+
+    // CONFIG가 설정되지 않은 경우 경고 표시
+    if (CONFIG.FORM_URL === 'YOUR_FORM_URL_HERE' || !CONFIG.FORM_URL) {
+      document.getElementById('config-banner').style.display = 'block';
+      document.getElementById('submit-btn').style.opacity = 0.5;
+    }
+
+    window.scrollTo(0, 0);
+  }
+
+  // ===== Submit to Google Form =====
+  function submitToForm() {
+    if (CONFIG.FORM_URL === 'YOUR_FORM_URL_HERE' || !CONFIG.FORM_URL) {
+      document.getElementById('submit-status').textContent =
+        '⚠️ 구글폼이 아직 연결되지 않았습니다. 선생님께 알려 주세요.';
+      document.getElementById('submit-status').style.color = 'var(--balhae)';
+      return;
+    }
+
+    const total = state.round1Score + state.round2Score + state.round3Score;
+    const params = new URLSearchParams();
+    params.append('usp', 'pp_url');
+    params.append(CONFIG.ENTRY_IDS.studentId, state.studentId);
+    params.append(CONFIG.ENTRY_IDS.studentName, state.studentName);
+    params.append(CONFIG.ENTRY_IDS.round1, state.round1Score);
+    params.append(CONFIG.ENTRY_IDS.round2, state.round2Score);
+    params.append(CONFIG.ENTRY_IDS.round3, state.round3Score);
+    params.append(CONFIG.ENTRY_IDS.total, total);
+    params.append(CONFIG.ENTRY_IDS.rank, state.finalRank);
+
+    const submitUrl = CONFIG.FORM_URL + '?' + params.toString();
+    window.open(submitUrl, '_blank');
+
+    document.getElementById('submit-status').innerHTML =
+      '✓ 새 창에서 구글폼이 열렸습니다. <strong>제출 버튼</strong>을 눌러 주세요.';
+    document.getElementById('submit-status').style.color = 'var(--silla-deep)';
+  }
+
+  function resetGame() {
+    state = {
+      studentId: '', studentName: '',
+      round1Score: 0, round1Total: 10, round1Placed: 0,
+      round2Score: 0, round2Total: 8,
+      round3Score: 0, round3Total: 6,
+      selectedPerson: null, selectedDeed: null,
+      selectedBlank: null, draggedArtifact: null, selectedArtifact: null,
+      finalRank: ''
+    };
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('intro').classList.add('active');
+    document.getElementById('student-id').value = '';
+    document.getElementById('student-name').value = '';
+    document.getElementById('form-error').textContent = '';
+    document.getElementById('submit-status').textContent = '';
+    document.getElementById('score1').textContent = '0 / 10';
+    document.getElementById('score2').textContent = '0 / 8';
+    document.getElementById('score3').textContent = '0 / 6';
+    document.getElementById('next1').disabled = true;
+    document.getElementById('next1').style.opacity = 0.4;
+    document.getElementById('next2').disabled = true;
+    document.getElementById('next2').style.opacity = 0.4;
+    document.getElementById('next3').disabled = true;
+    document.getElementById('next3').style.opacity = 0.4;
+    document.getElementById('hint1').textContent = '유물의 출토지·재료·양식을 떠올려 보세요';
+    setProgress(1, []);
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
